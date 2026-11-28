@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Pre-Screening — Kulwinder Singh</title>
+<meta name="description" content="Rental pre-screening form — Kulwinder Singh, Sales Representative, Royal LePage Signature Realty. Answer a few quick questions so Kulwinder can match the right property for you.">
+<style>
+  :root{
+    --cream:#FBF8F3;
+    --charcoal:#414141;
+    --teal:#385860;
+    --teal-dark:#2c464d;
+    --line:#ddd5c7;
+    --error:#b3261e;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    padding:20px 14px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .banner{
+    width:100%;height:auto;display:block;border-radius:10px;
+    box-shadow:0 2px 10px rgba(65,65,65,.12);
+  }
+  h1{
+    font-size:1.55rem;line-height:1.2;margin:20px 0 6px;text-align:center;
+    color:var(--charcoal);
+  }
+  .subtitle{
+    text-align:center;font-size:.92rem;color:var(--teal);
+    margin-bottom:22px;font-weight:600;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:22px 20px 24px;box-shadow:0 2px 10px rgba(65,65,65,.06);
+  }
+  /* Progress */
+  .progress-meta{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:.85rem;font-weight:600;color:var(--teal);margin-bottom:8px;
+  }
+  .progress-track{
+    height:8px;background:#ece5d8;border-radius:99px;overflow:hidden;margin-bottom:20px;
+  }
+  .progress-bar{
+    height:100%;background:var(--teal);border-radius:99px;
+    width:16.66%;transition:width .25s ease;
+  }
+  .step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+  .step-dots span{
+    width:9px;height:9px;border-radius:50%;background:#d8d0bf;display:block;
+  }
+  .step-dots span.active{background:var(--teal)}
+  .step-dots span.done{background:#8fa8ad}
+  /* Steps */
+  .step{display:none}
+  .step.current{display:block}
+  .step h2{font-size:1.15rem;margin-bottom:4px;color:var(--charcoal)}
+  .step .step-help{font-size:.88rem;color:#6d6d6d;margin-bottom:16px}
+  .field{margin-bottom:16px}
+  .field label{
+    display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;
+  }
+  .field label .req{color:var(--error)}
+  .field input[type="text"],
+  .field input[type="tel"],
+  .field input[type="email"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select,
+  .field textarea{
+    width:100%;padding:11px 12px;font-size:1rem;color:var(--charcoal);
+    border:1.5px solid var(--line);border-radius:8px;background:#fff;
+    font-family:inherit;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(56,88,96,.15);
+  }
+  .field .hint{font-size:.8rem;color:#7a7a7a;margin-top:4px}
+  .field.invalid input,.field.invalid select{border-color:var(--error)}
+  .field .err-msg{display:none;font-size:.8rem;color:var(--error);margin-top:4px}
+  .field.invalid .err-msg{display:block}
+  .radio-row,.check-row{display:flex;flex-direction:column;gap:8px}
+  .radio-row label,.check-row label{
+    display:flex;align-items:center;gap:10px;font-weight:500;font-size:.95rem;
+    padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;
+  }
+  .radio-row label:has(input:checked),.check-row label:has(input:checked){
+    border-color:var(--teal);background:rgba(56,88,96,.06);
+  }
+  .radio-row input,.check-row input{width:18px;height:18px;accent-color:var(--teal);flex:none}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:480px){.two-col{grid-template-columns:1fr}}
+  /* Nav buttons */
+  .nav{display:flex;gap:12px;margin-top:22px}
+  .btn{
+    flex:1;padding:13px 16px;font-size:1rem;font-weight:700;border-radius:9px;
+    cursor:pointer;font-family:inherit;border:1.5px solid var(--teal);
+    transition:background .15s ease;
+  }
+  .btn-back{background:#fff;color:var(--teal)}
+  .btn-back:hover{background:rgba(56,88,96,.07)}
+  .btn-next{background:var(--teal);color:#fff}
+  .btn-next:hover{background:var(--teal-dark)}
+  .btn[hidden]{display:none}
+  /* Review */
+  .review{
+    border:1.5px solid var(--line);border-radius:8px;padding:6px 14px;margin-bottom:18px;
+  }
+  .review dl{display:block}
+  .review .r-row{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:8px 0;border-bottom:1px solid #eee7da;font-size:.92rem;
+  }
+  .review .r-row:last-child{border-bottom:none}
+  .review dt{font-weight:600;color:#5a5a5a;flex:none}
+  .review dd{text-align:right;word-break:break-word}
+  /* Submit / fallback */
+  .fallback{
+    margin-top:18px;border-top:1px solid var(--line);padding-top:16px;
+  }
+  .fallback p{font-size:.88rem;color:#6d6d6d;margin-bottom:10px}
+  .btn-copy{
+    width:100%;padding:12px 16px;font-size:.95rem;font-weight:700;border-radius:9px;
+    cursor:pointer;font-family:inherit;background:#fff;color:var(--teal);
+    border:1.5px solid var(--teal);
+  }
+  .btn-copy:hover{background:rgba(56,88,96,.07)}
+  .copy-status{font-size:.85rem;color:var(--teal);font-weight:600;margin-top:8px;min-height:1.1em}
+  /* Thank you */
+  .thankyou{display:none;text-align:center;padding:14px 4px 6px}
+  .thankyou.show{display:block}
+  .thankyou .tick{
+    width:58px;height:58px;border-radius:50%;background:var(--teal);color:#fff;
+    font-size:1.8rem;line-height:58px;margin:0 auto 14px;
+  }
+  .thankyou h2{font-size:1.3rem;margin-bottom:8px}
+  .thankyou p{font-size:.95rem;color:#5a5a5a}
+  .footer-note{
+    text-align:center;font-size:.8rem;color:#8a8a8a;margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="banner" src="banner.jpg" alt="Kulwinder Singh — Royal LePage Signature Realty">
+  <h1>Rental Pre-Screening</h1>
+  <p class="subtitle">Kulwinder Singh &middot; Sales Representative &middot; Royal LePage Signature Realty &middot; 647-719-9984</p>
+
+  <div class="card" id="formCard">
+    <div class="progress-meta">
+      <span id="progressStepLabel">Step 1 of 6</span>
+      <span id="progressStepName">About you</span>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="step-dots" id="stepDots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <form id="prescreenForm" novalidate>
+      <!-- STEP 1 -->
+      <section class="step current" data-step="1">
+        <h2>About you</h2>
+        <p class="step-help">So we know who we are speaking with and how to reach you.</p>
+        <div class="field" id="f-fullName">
+          <label for="fullName">Full name <span class="req">*</span></label>
+          <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="Your full name">
+          <p class="err-msg">Please enter your full name.</p>
+        </div>
+        <div class="field" id="f-phone">
+          <label for="phone">Phone <span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="e.g. 416-555-0123">
+          <p class="err-msg">Please enter your phone number.</p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com">
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" data-step="2">
+        <h2>What you need</h2>
+        <p class="step-help">Tell us what you are looking for so we can match the right property.</p>
+        <div class="field">
+          <label for="areas">City / neighbourhoods</label>
+          <input type="text" id="areas" name="areas" placeholder="e.g. Brampton — Mount Pleasant, Credit Valley">
+          <p class="hint">List the city and any neighbourhoods you prefer.</p>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="bedrooms">Bedrooms</label>
+            <select id="bedrooms" name="bedrooms">
+              <option value="">Select…</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bathrooms">Bathrooms</label>
+            <select id="bathrooms" name="bathrooms">
+              <option value="">Select…</option>
+              <option>1</option>
+              <option>1.5</option>
+              <option>2</option>
+              <option>2.5</option>
+              <option>3+</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="budget">Monthly rent budget ($)</label>
+            <input type="number" id="budget" name="budget" min="0" step="50" inputmode="numeric" placeholder="e.g. 2000">
+          </div>
+          <div class="field">
+            <label for="parking">Parking needed (spots)</label>
+            <input type="number" id="parking" name="parking" min="0" step="1" inputmode="numeric" placeholder="0">
+            <p class="hint">Enter 0 if you do not need parking.</p>
+          </div>
+        </div>
+        <div class="field" id="f-moveIn">
+          <label for="moveIn">Move-in date <span class="req">*</span></label>
+          <input type="date" id="moveIn" name="moveIn">
+          <p class="err-msg">Please pick your move-in date.</p>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" data-step="3">
+        <h2>Your household</h2>
+        <p class="step-help">A few details about who will be living in the home.</p>
+        <div class="field">
+          <label for="totalPeople">Total people moving in</label>
+          <input type="number" id="totalPeople" name="totalPeople" min="1" step="1" inputmode="numeric" placeholder="e.g. 3">
+        </div>
+        <div class="field">
+          <label>Pets</label>
+          <div class="radio-row">
+            <label><input type="radio" name="pets" value="No"> No pets</label>
+            <label><input type="radio" name="pets" value="Yes"> Yes, I have a pet</label>
+          </div>
+        </div>
+        <div class="field" id="petKindWrap" hidden>
+          <label for="petKind">What kind of pet?</label>
+          <input type="text" id="petKind" name="petKind" placeholder="e.g. Small dog, cat">
+        </div>
+        <div class="field">
+          <label>Smoking</label>
+          <div class="radio-row">
+            <label><input type="radio" name="smoking" value="No"> Non-smoker</label>
+            <label><input type="radio" name="smoking" value="Yes"> Smoker</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" data-step="4">
+        <h2>Qualification</h2>
+        <p class="step-help">This helps landlords review your application faster.</p>
+        <div class="field">
+          <label for="employment">Employment status</label>
+          <select id="employment" name="employment">
+            <option value="">Select…</option>
+            <option>Full-time employed</option>
+            <option>Part-time employed</option>
+            <option>Self-employed</option>
+            <option>Student</option>
+            <option>Retired</option>
+            <option>Other</option>
+            <option>Not currently employed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="income">Total household income ($)</label>
+          <input type="text" id="income" name="income" inputmode="text" placeholder="e.g. $75,000 per year">
+          <p class="hint">Your total household income — yearly or monthly, whichever you know.</p>
+        </div>
+        <div class="field">
+          <label for="credit">Credit score range</label>
+          <select id="credit" name="credit">
+            <option value="">Select…</option>
+            <option>Excellent 750+</option>
+            <option>Good 680–749</option>
+            <option>Fair 600–679</option>
+            <option>Poor below 600</option>
+            <option>Not sure</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" data-step="5">
+        <h2>Documents</h2>
+        <p class="step-help">Which documents can you provide when you apply? Check all that apply.</p>
+        <div class="field">
+          <label>Documents I can provide</label>
+          <div class="check-row">
+            <label><input type="checkbox" name="documents" value="Full credit report"> Full credit report</label>
+            <label><input type="checkbox" name="documents" value="Job letter"> Job letter</label>
+            <label><input type="checkbox" name="documents" value="Last 3 pay stubs"> Last 3 pay stubs</label>
+            <label><input type="checkbox" name="documents" value="Photo ID"> Photo ID</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>First &amp; last month&rsquo;s rent ready?</label>
+          <div class="radio-row">
+            <label><input type="radio" name="firstLast" value="Yes"> Yes</label>
+            <label><input type="radio" name="firstLast" value="No"> No</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step" data-step="6">
+        <h2>Review &amp; consent</h2>
+        <p class="step-help">Please check your answers, then submit.</p>
+        <div class="review"><dl id="reviewList"></dl></div>
+        <div class="field" id="f-consent">
+          <div class="check-row">
+            <label><input type="checkbox" id="consent" name="consent"> I agree to be contacted about rentals that match what I am looking for. <span class="req">*</span></label>
+          </div>
+          <p class="err-msg">Please check the consent box so we can contact you.</p>
+        </div>
+      </section>
+
+      <div class="nav" id="navRow">
+        <button type="button" class="btn btn-back" id="backBtn" hidden>Back</button>
+        <button type="button" class="btn btn-next" id="nextBtn">Next</button>
+        <button type="submit" class="btn btn-next" id="submitBtn" hidden>Submit</button>
+      </div>
+
+      <div class="fallback" id="fallbackBox" hidden>
+        <p><strong>Email app didn&rsquo;t open?</strong> Copy your answers and paste them into an email to <strong>kulwinder_singh@royallepage.ca</strong>.</p>
+        <button type="button" class="btn-copy" id="copyBtn">Copy my answers</button>
+        <p class="copy-status" id="copyStatus"></p>
+      </div>
+    </form>
+
+    <div class="thankyou" id="thankYou">
+      <div class="tick">&#10003;</div>
+      <h2>Thank you!</h2>
+      <p>Your pre-screening has been prepared in your email app — just press Send there and Kulwinder will get back to you shortly.</p>
+      <p style="margin-top:8px">If your email app did not open, use the &ldquo;Copy my answers&rdquo; button above and email them to kulwinder_singh@royallepage.ca.</p>
+    </div>
+  </div>
+
+  <p class="footer-note">Kulwinder Singh &middot; Sales Representative &middot; Royal LePage Signature Realty &middot; 647-719-9984</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_STEPS = 6;
+  var STEP_NAMES = ["About you","What you need","Your household","Qualification","Documents","Review & consent"];
+  var current = 1;
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var dots = Array.prototype.slice.call(document.querySelectorAll("#stepDots span"));
+  var bar = document.getElementById("progressBar");
+  var stepLabel = document.getElementById("progressStepLabel");
+  var stepName = document.getElementById("progressStepName");
+  var backBtn = document.getElementById("backBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var submitBtn = document.getElementById("submitBtn");
+
+  function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+  function radioVal(name){
+    var el = document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : "";
+  }
+  function checkedVals(name){
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="'+name+'"]:checked'), function(el){ out.push(el.value); });
+    return out;
+  }
+  function orBlank(v){ return v ? v : "—"; }
+  function money(v){
+    if(!v) return "";
+    var n = v.replace(/[^0-9]/g,"");
+    return n ? "$" + Number(n).toLocaleString("en-CA") : v;
+  }
+
+  function collect(){
+    var pets = radioVal("pets");
+    var petKind = val("petKind");
+    var docs = checkedVals("documents");
+    return [
+      ["Full name", val("fullName")],
+      ["Phone", val("phone")],
+      ["Email", val("email")],
+      ["City / neighbourhoods", val("areas")],
+      ["Bedrooms", val("bedrooms")],
+      ["Bathrooms", val("bathrooms")],
+      ["Monthly rent budget", money(val("budget"))],
+      ["Parking needed", val("parking") === "" ? "" : val("parking") + (val("parking") === "1" ? " spot" : " spots")],
+      ["Move-in date", val("moveIn")],
+      ["Total people moving in", val("totalPeople")],
+      ["Pets", pets ? (pets === "Yes" ? "Yes" + (petKind ? " — " + petKind : "") : "No") : ""],
+      ["Smoking", radioVal("smoking")],
+      ["Employment status", val("employment")],
+      ["Total household income", val("income")],
+      ["Credit score range", val("credit")],
+      ["Documents I can provide", docs.length ? docs.join(", ") : "None selected"],
+      ["First & last month's rent ready", radioVal("firstLast")],
+      ["Consent to be contacted about rentals", document.getElementById("consent").checked ? "Yes" : "No"]
+    ];
+  }
+
+  function answersText(){
+    return collect().map(function(pair){ return pair[0] + ": " + orBlank(pair[1]); }).join("\n");
+  }
+
+  function renderReview(){
+    var dl = document.getElementById("reviewList");
+    dl.innerHTML = "";
+    collect().forEach(function(pair){
+      var row = document.createElement("div");
+      row.className = "r-row";
+      var dt = document.createElement("dt"); dt.textContent = pair[0];
+      var dd = document.createElement("dd"); dd.textContent = orBlank(pair[1]);
+      row.appendChild(dt); row.appendChild(dd);
+      dl.appendChild(row);
+    });
+  }
+
+  function showStep(n){
+    current = n;
+    steps.forEach(function(s){ s.classList.toggle("current", Number(s.getAttribute("data-step")) === n); });
+    dots.forEach(function(d, i){
+      d.classList.toggle("active", i === n - 1);
+      d.classList.toggle("done", i < n - 1);
+    });
+    bar.style.width = (n / TOTAL_STEPS * 100) + "%";
+    stepLabel.textContent = "Step " + n + " of " + TOTAL_STEPS;
+    stepName.textContent = STEP_NAMES[n - 1];
+    backBtn.hidden = (n === 1);
+    nextBtn.hidden = (n === TOTAL_STEPS);
+    submitBtn.hidden = (n !== TOTAL_STEPS);
+    if(n === TOTAL_STEPS){ renderReview(); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function markInvalid(fieldId, bad){
+    var f = document.getElementById(fieldId);
+    if(f){ f.classList.toggle("invalid", bad); }
+    return !bad;
+  }
+
+  function validateStep(n){
+    var ok = true;
+    if(n === 1){
+      ok = markInvalid("f-fullName", !val("fullName")) && ok;
+      ok = markInvalid("f-phone", !val("phone")) && ok;
+    }
+    if(n === 2){
+      ok = markInvalid("f-moveIn", !val("moveIn")) && ok;
+    }
+    if(n === TOTAL_STEPS){
+      ok = markInvalid("f-consent", !document.getElementById("consent").checked) && ok;
+    }
+    return ok;
+  }
+
+  nextBtn.addEventListener("click", function(){
+    if(!validateStep(current)) return;
+    if(current < TOTAL_STEPS) showStep(current + 1);
+  });
+  backBtn.addEventListener("click", function(){
+    if(current > 1) showStep(current - 1);
+  });
+
+  // Clear invalid highlight as the visitor types
+  ["fullName","phone","moveIn"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.addEventListener("input", function(){ el.closest(".field").classList.remove("invalid"); }); }
+  });
+  document.getElementById("consent").addEventListener("change", function(){
+    document.getElementById("f-consent").classList.remove("invalid");
+    if(current === TOTAL_STEPS){ renderReview(); }
+  });
+
+  // Pet kind follow-up
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="pets"]'), function(r){
+    r.addEventListener("change", function(){
+      document.getElementById("petKindWrap").hidden = (radioVal("pets") !== "Yes");
+    });
+  });
+
+  // Copy fallback
+  var copyBtn = document.getElementById("copyBtn");
+  var copyStatus = document.getElementById("copyStatus");
+  copyBtn.addEventListener("click", function(){
+    var text = answersText();
+    function done(){ copyStatus.textContent = "Copied — paste it into an email to kulwinder_singh@royallepage.ca."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text); done(); });
+    } else {
+      legacyCopy(text); done();
+    }
+  });
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // Submit: open the visitor's email app with the full answers
+  document.getElementById("prescreenForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!validateStep(1)){ showStep(1); return; }
+    if(!validateStep(2)){ showStep(2); return; }
+    if(!validateStep(TOTAL_STEPS)){ return; }
+    var name = val("fullName");
+    var subject = "Rental Pre-Screening — " + name;
+    var body = "Rental Pre-Screening — " + name + "\n\n" + answersText();
+    var href = "mailto:museme@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    document.getElementById("fallbackBox").hidden = false;
+    document.getElementById("thankYou").classList.add("show");
+    window.location.href = href;
+  });
+
+  showStep(1);
+})();
+</script>
+</body>
+</html>
