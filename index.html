@@ -164,6 +164,14 @@
   }
   .thankyou h2{font-size:1.3rem;margin-bottom:8px}
   .thankyou p{font-size:.95rem;color:#5a5a5a}
+  /* Privacy note + direct-submit confirmation */
+  .privacy-note{
+    font-size:.78rem;color:#8a8a8a;text-align:center;margin-top:16px;line-height:1.4;
+  }
+  .confirmation{text-align:center;padding:26px 4px 10px}
+  .confirmation h2{font-size:1.3rem;margin-bottom:10px;color:var(--charcoal)}
+  .confirmation p{font-size:.95rem;color:#5a5a5a;margin-bottom:22px}
+  .confirmation .btn-copy{max-width:280px;margin:0 auto}
   .footer-note{
     text-align:center;font-size:.8rem;color:#8a8a8a;margin-top:18px;
   }
@@ -220,6 +228,17 @@
           <label for="areas">City / neighbourhoods</label>
           <input type="text" id="areas" name="areas" placeholder="e.g. Brampton — Mount Pleasant, Credit Valley">
           <p class="hint">List the city and any neighbourhoods you prefer.</p>
+        </div>
+        <div class="field">
+          <label>Property type</label>
+          <div class="check-row">
+            <label><input type="checkbox" name="propertyType" value="House"> House</label>
+            <label><input type="checkbox" name="propertyType" value="Townhouse"> Townhouse</label>
+            <label><input type="checkbox" name="propertyType" value="Condo"> Condo</label>
+            <label><input type="checkbox" name="propertyType" value="Basement unit"> Basement unit</label>
+            <label><input type="checkbox" name="propertyType" value="Apartment"> Apartment</label>
+            <label><input type="checkbox" name="propertyType" value="No preference"> No preference</label>
+          </div>
         </div>
         <div class="two-col">
           <div class="field">
@@ -309,9 +328,9 @@
           </select>
         </div>
         <div class="field">
-          <label for="income">Total household income ($)</label>
-          <input type="text" id="income" name="income" inputmode="text" placeholder="e.g. $75,000 per year">
-          <p class="hint">Your total household income — yearly or monthly, whichever you know.</p>
+          <label for="income">Annual household income (before tax)</label>
+          <input type="text" id="income" name="income" inputmode="text" placeholder="e.g. $85,000 per year">
+          <p class="hint">Your total household income for the year, before tax.</p>
         </div>
         <div class="field">
           <label for="credit">Credit score range</label>
@@ -321,7 +340,7 @@
             <option>Good 680–749</option>
             <option>Fair 600–679</option>
             <option>Poor below 600</option>
-            <option>Not sure</option>
+            <option>I&rsquo;m not sure</option>
           </select>
         </div>
       </section>
@@ -359,6 +378,7 @@
           </div>
           <p class="err-msg">Please check the consent box so we can contact you.</p>
         </div>
+        <p class="privacy-note">Your answers go only to Kulwinder Singh and are used to match you with rental homes. They are never sold or shared for marketing.</p>
       </section>
 
       <div class="nav" id="navRow">
@@ -373,6 +393,12 @@
         <p class="copy-status" id="copyStatus"></p>
       </div>
     </form>
+
+    <div class="confirmation" id="confirmation" hidden>
+      <h2>Thank you — I&rsquo;ve got your answers.</h2>
+      <p>I&rsquo;ll review them and get back to you shortly. — Kulwinder Singh, REALTOR&reg; | Royal LePage Signature Realty</p>
+      <button type="button" class="btn-copy" id="backToStartBtn">Back to start</button>
+    </div>
 
     <div class="thankyou" id="thankYou">
       <div class="tick">&#10003;</div>
@@ -427,6 +453,7 @@
       ["Phone", val("phone")],
       ["Email", val("email")],
       ["City / neighbourhoods", val("areas")],
+      ["Property type", checkedVals("propertyType").join(", ")],
       ["Bedrooms", val("bedrooms")],
       ["Bathrooms", val("bathrooms")],
       ["Monthly rent budget", money(val("budget"))],
@@ -436,7 +463,7 @@
       ["Pets", pets ? (pets === "Yes" ? "Yes" + (petKind ? " — " + petKind : "") : "No") : ""],
       ["Smoking", radioVal("smoking")],
       ["Employment status", val("employment")],
-      ["Total household income", val("income")],
+      ["Annual household income", val("income")],
       ["Credit score range", val("credit")],
       ["Documents I can provide", docs.length ? docs.join(", ") : "None selected"],
       ["First & last month's rent ready", radioVal("firstLast")],
@@ -546,19 +573,69 @@
     document.body.removeChild(ta);
   }
 
-  // Submit: open the visitor's email app with the full answers
-  document.getElementById("prescreenForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    if(!validateStep(1)){ showStep(1); return; }
-    if(!validateStep(2)){ showStep(2); return; }
-    if(!validateStep(TOTAL_STEPS)){ return; }
-    var name = val("fullName");
+  // Submit: send directly in-page via FormSubmit; if that fails, fall back
+  // to the visitor's email app with the full answers (previous behaviour)
+  var formEl = document.getElementById("prescreenForm");
+  function fallbackToEmail(name){
     var subject = "Rental Pre-Screening — " + name;
     var body = "Rental Pre-Screening — " + name + "\n\n" + answersText();
     var href = "mailto:museme@muse.ai?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     document.getElementById("fallbackBox").hidden = false;
     document.getElementById("thankYou").classList.add("show");
     window.location.href = href;
+  }
+  function showConfirmation(){
+    formEl.hidden = true;
+    document.querySelector(".progress-meta").hidden = true;
+    document.querySelector(".progress-track").hidden = true;
+    document.getElementById("stepDots").hidden = true;
+    document.getElementById("confirmation").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  formEl.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!validateStep(1)){ showStep(1); return; }
+    if(!validateStep(2)){ showStep(2); return; }
+    if(!validateStep(TOTAL_STEPS)){ return; }
+    var name = val("fullName");
+    var payload = {};
+    collect().forEach(function(pair){ payload[pair[0]] = orBlank(pair[1]); });
+    payload._subject = "Rental Pre-Screening — " + name;
+    payload._template = "table";
+    payload._captcha = "false";
+    if(val("email")){ payload._replyto = val("email"); }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    function reEnable(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit";
+    }
+    fetch("https://formsubmit.co/ajax/museme@muse.ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){
+        reEnable();
+        if(res.ok && data && String(data.success) === "true"){ showConfirmation(); }
+        else { fallbackToEmail(name); }
+      });
+    }).catch(function(){
+      reEnable();
+      fallbackToEmail(name);
+    });
+  });
+
+  // Confirmation screen: reset back to a fresh form
+  document.getElementById("backToStartBtn").addEventListener("click", function(){
+    formEl.reset();
+    document.getElementById("petKindWrap").hidden = true;
+    document.getElementById("confirmation").hidden = true;
+    formEl.hidden = false;
+    document.querySelector(".progress-meta").hidden = false;
+    document.querySelector(".progress-track").hidden = false;
+    document.getElementById("stepDots").hidden = false;
+    showStep(1);
   });
 
   showStep(1);
