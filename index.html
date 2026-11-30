@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rental Pre-Screening — Kulwinder Singh</title>
 <meta name="description" content="Rental pre-screening form — Kulwinder Singh, Sales Representative, Royal LePage Signature Realty. Answer a few quick questions so Kulwinder can match the right property for you.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Find Your Next Rental Home — Kulwinder Singh, REALTOR®">
+<meta property="og:description" content="Typically no REALTOR® fees for you — my commission is typically covered by the landlord's side. Quick 60-second form: tell me what you're looking for and I'll help you find the right home.">
+<meta property="og:image" content="https://screen.ksrealestategroup.ca/banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Find Your Next Rental Home — Kulwinder Singh, REALTOR®">
+<meta name="twitter:description" content="Typically no REALTOR® fees for you — my commission is typically covered by the landlord's side. Quick 60-second form: tell me what you're looking for and I'll help you find the right home.">
 <style>
   :root{
     --cream:#FBF8F3;
@@ -36,6 +43,20 @@
     text-align:center;font-size:.92rem;color:var(--teal);
     margin-bottom:22px;font-weight:600;
   }
+  /* Welcome */
+  [hidden]{display:none !important}
+  .welcome{text-align:center;padding:36px 6px 12px}
+  .welcome h1{font-size:1.65rem;margin:0 0 16px}
+  .welcome .hero{
+    font-size:2.05rem;line-height:1.15;font-weight:800;color:var(--teal);
+    margin-bottom:16px;
+  }
+  .welcome .support{font-size:1rem;color:#5a5a5a;margin-bottom:22px}
+  .welcome .pitch{font-size:1.02rem;margin-bottom:6px}
+  .welcome .quick{
+    font-size:.92rem;color:var(--teal);font-weight:600;margin-bottom:28px;
+  }
+  .welcome-btn{width:100%;padding:15px 16px;font-size:1.05rem}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
     padding:22px 20px 24px;box-shadow:0 2px 10px rgba(65,65,65,.06);
@@ -151,10 +172,16 @@
 <body>
 <div class="wrap">
   <img class="banner" src="banner.jpg" alt="Kulwinder Singh — Royal LePage Signature Realty">
-  <h1>Rental Pre-Screening</h1>
-  <p class="subtitle">Kulwinder Singh &middot; Sales Representative &middot; Royal LePage Signature Realty &middot; 647-719-9984</p>
+  <section class="welcome" id="welcome">
+    <h1>Find Your Next Rental Home</h1>
+    <p class="hero">Typically No REALTOR&reg; Fees for You</p>
+    <p class="support">My commission is typically covered by the landlord&rsquo;s side. Any exceptions are agreed upon upfront.</p>
+    <p class="pitch">Tell me what you&rsquo;re looking for. I&rsquo;ll help you find the right home.</p>
+    <p class="quick">Quick 60-second form.</p>
+    <button type="button" class="btn btn-next welcome-btn" id="getStarted">Get Started</button>
+  </section>
 
-  <div class="card" id="formCard">
+  <div class="card" id="formCard" hidden>
     <div class="progress-meta">
       <span id="progressStepLabel">Step 1 of 6</span>
       <span id="progressStepName">About you</span>
@@ -536,6 +563,14 @@
 
   showStep(1);
 })();
+</script>
+<script>
+  // Welcome screen: reveal the form (already initialised at Step 1 above)
+  document.getElementById("getStarted").addEventListener("click", function(){
+    document.getElementById("welcome").hidden = true;
+    document.getElementById("formCard").hidden = false;
+    window.scrollTo({ top: 0 });
+  });
 </script>
 </body>
 </html>
